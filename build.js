@@ -1,4 +1,5 @@
 import esbuild from 'esbuild';
+import fs from 'fs';
 import path from 'path';
 
 async function build() {
@@ -14,7 +15,20 @@ async function build() {
         outfile: 'public/dist/ds-bundle.min.js',
     });
 
-    // 2. Web Worker Bundle
+    // 2. Generate dsSource.js for QuickJS embed
+    const dsBundleContent = fs.readFileSync('public/dist/ds-bundle.min.js', 'utf8');
+    fs.writeFileSync('src/worker/dsSource.js', `export const DS_CODE = ${JSON.stringify(dsBundleContent)};\n`);
+
+    // 3. QuickJS-WASM Web Worker Bundle
+    await esbuild.build({
+        entryPoints: ['src/worker/quickjsWorkerEntry.js'],
+        bundle: true,
+        minify: true,
+        format: 'iife',
+        outfile: 'public/dist/quickjs-worker-bundle.min.js',
+    });
+
+    // 4. Standard Web Worker Bundle
     await esbuild.build({
         entryPoints: ['src/worker/workerEntry.js'],
         bundle: true,
@@ -25,6 +39,7 @@ async function build() {
 
     console.log('Bundling completed successfully! Created:');
     console.log('   - public/dist/ds-bundle.min.js');
+    console.log('   - public/dist/quickjs-worker-bundle.min.js');
     console.log('   - public/dist/worker-bundle.min.js');
 }
 

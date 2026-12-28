@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node --no-node-snapshot server/app.js",
     "dev": "nodemon server/app.js",
-    "build:ds": "node build.js"
+    "build": "node build.js",
+    "build:ds": "node build.js",
+    "test:sandbox": "node src/worker/testQuickjsSandbox.mjs"
   },
   "keywords": [
     "javascript",
@@ -27,13 +29,16 @@
     "@datastructures-js/queue": "^4.3.0",
     "@datastructures-js/stack": "^3.1.6",
     "@datastructures-js/trie": "^4.3.1",
+    "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.2",
     "isolated-vm": "^6.1.2",
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "quickjs-emscripten": "^0.32.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "wabt": "^1.0.39"
   }
 }

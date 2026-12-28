@@ -44,7 +44,8 @@
             <!-- Execution Method Selector -->
             <div class="select-wrapper">
                 <select id="execution-method">
-                    <option value="worker" selected>Web Worker (Browser)</option>
+                    <option value="quickjs" selected>QuickJS-WASM (Client Zero-Trust Sandbox)</option>
+                    <option value="worker">Web Worker (Standard Browser)</option>
                     <option value="api">isolated-vm (V8 Sandbox)</option>
                 </select>
                 <span class="select-arrow">▼</span>
@@ -86,6 +87,9 @@
                 <button class="tab-btn" data-tab="tab-metrics">
                     Metrics
                 </button>
+                <button class="tab-btn" data-tab="tab-algo-arena">
+                    📊 Algo Arena
+                </button>
             </div>
 
             <!-- Tab 1: Console Output -->
@@ -118,6 +122,148 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Tab 4: Algo Arena (Sorting & Searching Visualizer & WASM Benchmark) -->
+            <div id="tab-algo-arena" class="tab-content">
+                <!-- Controls Header -->
+                <div class="arena-header">
+                    <div class="arena-mode-switch">
+                        <button id="arena-mode-visualizer" class="mode-btn active">Visualizer Mode</button>
+                        <button id="arena-mode-benchmark" class="mode-btn">Turbo Benchmark Race</button>
+                    </div>
+
+                    <div class="arena-controls-row">
+                        <!-- Category -->
+                        <div class="select-wrapper">
+                            <select id="arena-category">
+                                <option value="sorting" selected>Sorting Algorithms</option>
+                                <option value="searching">Searching Algorithms</option>
+                            </select>
+                            <span class="select-arrow">▼</span>
+                        </div>
+
+                        <!-- Algorithm Selector -->
+                        <div class="select-wrapper">
+                            <select id="arena-algorithm">
+                                <option value="all" class="benchmark-only" style="display:none;">All Algorithms (Race)</option>
+                                <option value="QuickSort" selected>QuickSort</option>
+                                <option value="HeapSort">HeapSort</option>
+                                <option value="InsertionSort">InsertionSort</option>
+                                <option value="SelectionSort">SelectionSort</option>
+                                <option value="BubbleSort">BubbleSort</option>
+                            </select>
+                            <span class="select-arrow">▼</span>
+                        </div>
+
+                        <!-- Data Distribution -->
+                        <div class="select-wrapper">
+                            <select id="arena-distribution">
+                                <option value="random" selected>🎲 Random Distribution</option>
+                                <option value="nearly-sorted">🔁 Nearly Sorted (90%)</option>
+                                <option value="reversed">📉 Reversed (Worst-Case)</option>
+                                <option value="few-unique">👥 Few Unique (Duplicates)</option>
+                                <option value="sorted">📈 Already Sorted (Best-Case)</option>
+                            </select>
+                            <span class="select-arrow">▼</span>
+                        </div>
+
+                        <!-- Dataset Size Slider -->
+                        <div class="arena-slider-wrapper">
+                            <span class="arena-label">Size (N):</span>
+                            <input type="range" id="arena-size" min="15" max="80" value="35">
+                            <span id="arena-size-val" class="arena-slider-val">35</span>
+                        </div>
+
+                        <!-- Target Input for Searching -->
+                        <div id="arena-target-wrapper" class="arena-slider-wrapper" style="display: none;">
+                            <span class="arena-label">Target:</span>
+                            <input type="number" id="arena-target" value="120" style="width: 60px; background: transparent; border: none; color: #fff; font-family: var(--font-mono);">
+                        </div>
+                    </div>
+
+                    <div class="arena-actions">
+                        <!-- Visualizer Actions -->
+                        <div id="arena-visualizer-actions" style="display: flex; gap: 8px;">
+                            <button id="arena-play-btn" class="btn-accent">▶ Start</button>
+                            <button id="arena-step-btn" class="btn-ghost">Step ⏭</button>
+                            <button id="arena-reset-btn" class="btn-ghost">Reset</button>
+                            <button id="arena-generate-btn" class="btn-ghost">New Data</button>
+                        </div>
+
+                        <!-- Benchmark Actions -->
+                        <div id="arena-benchmark-actions" style="display: none;">
+                            <button id="arena-run-benchmark-btn" class="btn-accent">⚡ Run Benchmark Race</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualizer View -->
+                <div id="arena-visualizer-container">
+                    <canvas id="arena-canvas"></canvas>
+                    <div class="arena-telemetry-bar">
+                        <div class="telemetry-item">
+                            <span>Status:</span>
+                            <span id="arena-status" class="telemetry-val cyan">Ready</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span>Comparisons:</span>
+                            <span id="arena-comparisons" class="telemetry-val amber">0</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span>Swaps/Writes:</span>
+                            <span id="arena-swaps" class="telemetry-val emerald">0</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span>Steps:</span>
+                            <span id="arena-steps-count" class="telemetry-val">0 / 0</span>
+                        </div>
+                        <div class="arena-legend">
+                            <span><span class="legend-dot" style="background: #38bdf8;"></span>Element</span>
+                            <span><span class="legend-dot" style="background: #f59e0b;"></span>Comparing</span>
+                            <span><span class="legend-dot" style="background: #ef4444;"></span>Swapping</span>
+                            <span><span class="legend-dot" style="background: #a855f7;"></span>Pivot</span>
+                            <span><span class="legend-dot" style="background: #10b981;"></span>Sorted</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Benchmark Scoreboard View -->
+                <div id="arena-benchmark-container">
+                    <div class="scoreboard-table-wrapper">
+                        <table class="scoreboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Complexity</th>
+                                    <th>Execution Time</th>
+                                    <th>Comparisons</th>
+                                    <th>Swaps / Writes</th>
+                                    <th>Rank / Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="arena-scoreboard-body">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                                        Select size (N = 1,000 to 30,000) and click <strong>"Run Benchmark Race"</strong> to compare algorithm performance!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Educational Insight Card -->
+                <div id="arena-insight-card" class="arena-insight-card">
+                    <div class="insight-header">
+                        <div id="insight-title" class="insight-title">💡 Algorithmic Distribution Insight</div>
+                        <span id="insight-complexity" class="insight-complexity">O(n log n)</span>
+                    </div>
+                    <div id="insight-body" class="insight-body">
+                        Select a data distribution (e.g. Nearly Sorted, Reversed, or Few Unique) to learn how differing memory layouts and branch prediction dynamics alter theoretical vs. practical algorithmic performance.
+                    </div>
+                    <div id="insight-speedup" class="insight-speedup"></div>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -133,9 +279,14 @@
     <!-- App Logic & Visualizer Script -->
     <script type="module">
         import { UniversalVisualizer } from "./scripts/visualizerEngine.js";
+        import { AlgoArena } from "./scripts/algoArena.js";
 
         const canvas = document.getElementById("canvas");
         const visualizer = new UniversalVisualizer(canvas);
+
+        // Initialize Algo Arena (Pure JavaScript)
+        const arenaCanvas = document.getElementById("arena-canvas");
+        const algoArena = new AlgoArena(arenaCanvas);
 
         const presetSelector = document.getElementById("preset-selector");
         const runButton = document.getElementById("run");
@@ -357,19 +508,38 @@ console.log("Root Value:", root.val, "Left:", root.left.val, "Right:", root.righ
 
             executionTimeElement.textContent = result.executionTime || '-- ms';
             memoryUsedElement.textContent = result.memoryUsed || '-- MB';
-            engineStatusElement.textContent = executionMethodSelect.value === 'api' ? 'isolated-vm (V8 Sandbox)' : 'Web Worker (Browser)';
+
+            const method = executionMethodSelect.value;
+            if (method === 'quickjs') {
+                engineStatusElement.textContent = 'QuickJS-WASM (Client Zero-Trust Sandbox, 16MB Cap)';
+            } else if (method === 'api') {
+                engineStatusElement.textContent = 'isolated-vm (Server V8 Isolate)';
+            } else {
+                engineStatusElement.textContent = 'Web Worker (Browser Standard)';
+            }
         }
 
-        // Web Worker Execution (uses standalone esbuild compiled worker-bundle.min.js)
-        const worker = new Worker('dist/worker-bundle.min.js');
+        // Execution Workers
+        const quickjsWorker = new Worker('dist/quickjs-worker-bundle.min.js');
+        const browserWorker = new Worker('dist/worker-bundle.min.js');
 
-        worker.onmessage = (event) => {
+        quickjsWorker.onmessage = (event) => {
             displayOutput(event.data);
             runButton.classList.remove("loading");
         };
 
-        worker.onerror = (error) => {
-            displayOutput({ error: `Worker Error: ${error.message}` });
+        quickjsWorker.onerror = (error) => {
+            displayOutput({ error: `QuickJS-WASM Worker Error: ${error.message}` });
+            runButton.classList.remove("loading");
+        };
+
+        browserWorker.onmessage = (event) => {
+            displayOutput(event.data);
+            runButton.classList.remove("loading");
+        };
+
+        browserWorker.onerror = (error) => {
+            displayOutput({ error: `Browser Worker Error: ${error.message}` });
             runButton.classList.remove("loading");
         };
 
@@ -397,8 +567,10 @@ console.log("Root Value:", root.val, "Left:", root.left.val, "Right:", root.righ
             renderVisualizationFromCode(code);
 
             const method = executionMethodSelect.value;
-            if (method === 'worker') {
-                worker.postMessage({ code });
+            if (method === 'quickjs') {
+                quickjsWorker.postMessage({ code, timeoutMs: 3000 });
+            } else if (method === 'worker') {
+                browserWorker.postMessage({ code });
             } else {
                 await executeCodeAPI(code);
             }
@@ -425,6 +597,349 @@ console.log("Root Value:", root.val, "Left:", root.left.val, "Right:", root.righ
             memoryUsedElement.textContent = '-- MB';
             localStorage.removeItem('userCode');
         };
+
+        // =========================================================================
+        // ALGO ARENA CONTROLS & LOGIC
+        // =========================================================================
+        const modeVisualizerBtn = document.getElementById("arena-mode-visualizer");
+        const modeBenchmarkBtn = document.getElementById("arena-mode-benchmark");
+        const arenaCategorySelect = document.getElementById("arena-category");
+        const arenaAlgorithmSelect = document.getElementById("arena-algorithm");
+        const arenaDistributionSelect = document.getElementById("arena-distribution");
+        const arenaSizeSlider = document.getElementById("arena-size");
+        const arenaSizeVal = document.getElementById("arena-size-val");
+        const arenaTargetWrapper = document.getElementById("arena-target-wrapper");
+        const arenaTargetInput = document.getElementById("arena-target");
+        const arenaVisualizerActions = document.getElementById("arena-visualizer-actions");
+        const arenaBenchmarkActions = document.getElementById("arena-benchmark-actions");
+        const arenaVisualizerContainer = document.getElementById("arena-visualizer-container");
+        const arenaBenchmarkContainer = document.getElementById("arena-benchmark-container");
+        const arenaPlayBtn = document.getElementById("arena-play-btn");
+        const arenaStepBtn = document.getElementById("arena-step-btn");
+        const arenaResetBtn = document.getElementById("arena-reset-btn");
+        const arenaGenerateBtn = document.getElementById("arena-generate-btn");
+        const arenaRunBenchmarkBtn = document.getElementById("arena-run-benchmark-btn");
+        const arenaStatus = document.getElementById("arena-status");
+        const arenaComparisons = document.getElementById("arena-comparisons");
+        const arenaSwaps = document.getElementById("arena-swaps");
+        const arenaStepsCount = document.getElementById("arena-steps-count");
+        const arenaScoreboardBody = document.getElementById("arena-scoreboard-body");
+        const insightTitle = document.getElementById("insight-title");
+        const insightComplexity = document.getElementById("insight-complexity");
+        const insightBody = document.getElementById("insight-body");
+        const insightSpeedup = document.getElementById("insight-speedup");
+
+        let currentArenaMode = "visualizer";
+
+        function updateArenaCategoryOptions() {
+            const category = arenaCategorySelect.value;
+            arenaAlgorithmSelect.innerHTML = "";
+
+            if (category === "sorting") {
+                if (currentArenaMode === "benchmark") {
+                    const optAll = document.createElement("option");
+                    optAll.value = "all";
+                    optAll.textContent = "All Algorithms (Race)";
+                    optAll.selected = true;
+                    arenaAlgorithmSelect.appendChild(optAll);
+                }
+                const algos = ["QuickSort", "HeapSort", "InsertionSort", "SelectionSort", "BubbleSort"];
+                algos.forEach(algo => {
+                    const opt = document.createElement("option");
+                    opt.value = algo;
+                    opt.textContent = algo;
+                    if (currentArenaMode === "visualizer" && algo === "QuickSort") opt.selected = true;
+                    arenaAlgorithmSelect.appendChild(opt);
+                });
+                arenaTargetWrapper.style.display = "none";
+
+                arenaDistributionSelect.innerHTML = `
+                    <option value="random" selected>🎲 Random Distribution</option>
+                    <option value="nearly-sorted">🔁 Nearly Sorted (90%)</option>
+                    <option value="reversed">📉 Reversed (Worst-Case)</option>
+                    <option value="few-unique">👥 Few Unique (Duplicates)</option>
+                    <option value="sorted">📈 Already Sorted (Best-Case)</option>
+                `;
+            } else {
+                const algos = ["BinarySearch", "LinearSearch"];
+                algos.forEach(algo => {
+                    const opt = document.createElement("option");
+                    opt.value = algo;
+                    opt.textContent = algo;
+                    arenaAlgorithmSelect.appendChild(opt);
+                });
+                arenaTargetWrapper.style.display = "flex";
+
+                arenaDistributionSelect.innerHTML = `
+                    <option value="sorted" selected>📈 Sorted Array (Binary / Linear)</option>
+                    <option value="random">🎲 Random Array (Linear Only)</option>
+                `;
+            }
+        }
+
+        function refreshArenaDataset() {
+            const dist = arenaDistributionSelect.value;
+            const size = parseInt(arenaSizeSlider.value, 10);
+            const dataset = AlgoArena.generateDataset(dist, size);
+            algoArena.setArray(dataset);
+
+            const category = arenaCategorySelect.value;
+            const algo = arenaAlgorithmSelect.value;
+            let target = parseInt(arenaTargetInput.value, 10) || 120;
+            if (category === "searching" && dataset.length > 0) {
+                if (Math.random() > 0.3) {
+                    target = dataset[Math.floor(dataset.length * 0.6)];
+                    arenaTargetInput.value = target;
+                }
+            }
+
+            const totalSteps = algoArena.recordSteps(algo === "all" ? "QuickSort" : algo, target);
+            arenaStatus.textContent = "Ready";
+            arenaStatus.className = "telemetry-val cyan";
+            arenaComparisons.textContent = "0";
+            arenaSwaps.textContent = "0";
+            arenaStepsCount.textContent = `0 / ${totalSteps}`;
+            arenaPlayBtn.textContent = "▶ Start";
+
+            updateInsightCard(dist, algo);
+        }
+
+        function updateInsightCard(dist, algo, winner = null, speedup = null) {
+            const info = AlgoArena.getDistributionExplanation(dist, winner, speedup);
+            insightTitle.textContent = `💡 ${info.title}`;
+            insightBody.textContent = info.text;
+            insightSpeedup.textContent = info.speedupNote || "";
+
+            const complexities = {
+                "QuickSort": "Avg: O(n log n) | Worst: O(n²)",
+                "HeapSort": "Guaranteed O(n log n)",
+                "InsertionSort": "Best: O(n) | Worst: O(n²)",
+                "SelectionSort": "O(n²)",
+                "BubbleSort": "Best: O(n) | Worst: O(n²)",
+                "BinarySearch": "O(log n)",
+                "LinearSearch": "O(n)"
+            };
+            insightComplexity.textContent = complexities[algo] || "O(n log n)";
+        }
+
+        algoArena.onStepCallback = (current, total, metrics) => {
+            arenaStepsCount.textContent = `${current} / ${total}`;
+            arenaComparisons.textContent = metrics.comparisons;
+            arenaSwaps.textContent = metrics.swaps;
+        };
+
+        algoArena.onCompleteCallback = (metrics) => {
+            arenaStatus.textContent = "Completed 🎉";
+            arenaStatus.className = "telemetry-val emerald";
+            arenaPlayBtn.textContent = "▶ Restart";
+        };
+
+        // Tab click: resize canvas
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (btn.getAttribute("data-tab") === "tab-algo-arena") {
+                    setTimeout(() => {
+                        algoArena.resize();
+                        if (algoArena.array.length === 0) refreshArenaDataset();
+                    }, 50);
+                }
+            });
+        });
+
+        // Mode Switching
+        modeVisualizerBtn.addEventListener("click", () => {
+            currentArenaMode = "visualizer";
+            modeVisualizerBtn.classList.add("active");
+            modeBenchmarkBtn.classList.remove("active");
+            arenaVisualizerContainer.style.display = "flex";
+            arenaVisualizerActions.style.display = "flex";
+            arenaBenchmarkContainer.style.display = "none";
+            arenaBenchmarkActions.style.display = "none";
+
+            arenaSizeSlider.min = "15";
+            arenaSizeSlider.max = "80";
+            arenaSizeSlider.step = "1";
+            arenaSizeSlider.value = "35";
+            arenaSizeVal.textContent = "35";
+
+            updateArenaCategoryOptions();
+            refreshArenaDataset();
+        });
+
+        modeBenchmarkBtn.addEventListener("click", () => {
+            currentArenaMode = "benchmark";
+            modeBenchmarkBtn.classList.add("active");
+            modeVisualizerBtn.classList.remove("active");
+            arenaVisualizerContainer.style.display = "none";
+            arenaVisualizerActions.style.display = "none";
+            arenaBenchmarkContainer.style.display = "flex";
+            arenaBenchmarkActions.style.display = "block";
+
+            algoArena.stopAnimation();
+
+            arenaSizeSlider.min = "1000";
+            arenaSizeSlider.max = "30000";
+            arenaSizeSlider.step = "1000";
+            arenaSizeSlider.value = "5000";
+            arenaSizeVal.textContent = "5,000";
+
+            updateArenaCategoryOptions();
+            updateInsightCard(arenaDistributionSelect.value, "QuickSort");
+        });
+
+        arenaCategorySelect.addEventListener("change", () => {
+            updateArenaCategoryOptions();
+            refreshArenaDataset();
+        });
+
+        arenaAlgorithmSelect.addEventListener("change", () => {
+            if (currentArenaMode === "visualizer") refreshArenaDataset();
+        });
+
+        arenaDistributionSelect.addEventListener("change", () => {
+            if (currentArenaMode === "visualizer") {
+                refreshArenaDataset();
+            } else {
+                updateInsightCard(arenaDistributionSelect.value, "QuickSort");
+            }
+        });
+
+        arenaSizeSlider.addEventListener("input", (e) => {
+            const val = parseInt(e.target.value, 10);
+            arenaSizeVal.textContent = currentArenaMode === "benchmark" ? val.toLocaleString() : val;
+            if (currentArenaMode === "visualizer") {
+                refreshArenaDataset();
+            }
+        });
+
+        // Visualizer Action Buttons
+        arenaPlayBtn.addEventListener("click", () => {
+            if (algoArena.isPlaying) {
+                algoArena.pause();
+                arenaStatus.textContent = "Paused";
+                arenaStatus.className = "telemetry-val amber";
+                arenaPlayBtn.textContent = "▶ Resume";
+            } else {
+                if (algoArena.currentStepIdx >= algoArena.steps.length) {
+                    algoArena.reset();
+                }
+                algoArena.play();
+                arenaStatus.textContent = "Running ⚡";
+                arenaStatus.className = "telemetry-val cyan";
+                arenaPlayBtn.textContent = "⏸ Pause";
+            }
+        });
+
+        arenaStepBtn.addEventListener("click", () => {
+            algoArena.pause();
+            algoArena.step();
+            arenaStatus.textContent = "Stepped";
+            arenaStatus.className = "telemetry-val amber";
+            arenaPlayBtn.textContent = "▶ Resume";
+        });
+
+        arenaResetBtn.addEventListener("click", () => {
+            algoArena.reset();
+            arenaStatus.textContent = "Ready";
+            arenaStatus.className = "telemetry-val cyan";
+            arenaComparisons.textContent = "0";
+            arenaSwaps.textContent = "0";
+            arenaStepsCount.textContent = `0 / ${algoArena.steps.length}`;
+            arenaPlayBtn.textContent = "▶ Start";
+        });
+
+        arenaGenerateBtn.addEventListener("click", () => {
+            refreshArenaDataset();
+        });
+
+        // Pure JavaScript Benchmark Race Action
+        arenaRunBenchmarkBtn.addEventListener("click", async () => {
+            arenaRunBenchmarkBtn.disabled = true;
+            arenaRunBenchmarkBtn.textContent = "⏳ Running Race...";
+            arenaScoreboardBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--accent-cyan);">Running benchmark across JavaScript algorithms...</td></tr>`;
+
+            await new Promise(r => setTimeout(r, 40));
+
+            try {
+                const category = arenaCategorySelect.value;
+                const dist = arenaDistributionSelect.value;
+                const size = parseInt(arenaSizeSlider.value, 10);
+                const dataset = AlgoArena.generateDataset(dist, size);
+
+                const algosToRun = [];
+                if (category === "sorting") {
+                    const sel = arenaAlgorithmSelect.value;
+                    if (sel === "all") {
+                        algosToRun.push({ name: "QuickSort", complexity: "Avg: O(n log n)" });
+                        algosToRun.push({ name: "HeapSort", complexity: "Guaranteed O(n log n)" });
+                        algosToRun.push({ name: "InsertionSort", complexity: dist === "sorted" || dist === "nearly-sorted" ? "O(n)" : "O(n²)" });
+                        if (size <= 10000) {
+                            algosToRun.push({ name: "SelectionSort", complexity: "O(n²)" });
+                            algosToRun.push({ name: "BubbleSort", complexity: dist === "sorted" ? "O(n)" : "O(n²)" });
+                        }
+                    } else {
+                        algosToRun.push({ name: sel, complexity: "O(n log n)" });
+                    }
+                } else {
+                    algosToRun.push({ name: "BinarySearch", complexity: "O(log n)" });
+                    algosToRun.push({ name: "LinearSearch", complexity: "O(n)" });
+                }
+
+                const results = [];
+                for (const item of algosToRun) {
+                    let res;
+                    if (category === "sorting") {
+                        res = AlgoArena.runSort(item.name, dataset);
+                    } else {
+                        const target = dataset[Math.floor(dataset.length * 0.7)];
+                        res = AlgoArena.runSearch(item.name, dataset, target);
+                    }
+                    results.push({
+                        ...item,
+                        time: res.executionTime,
+                        comparisons: res.comparisons || 0,
+                        swaps: res.swaps || 0
+                    });
+                }
+
+                // Rank by execution time
+                results.sort((a, b) => a.time - b.time);
+                const fastestTime = results[0].time;
+                const topWinner = results[0].name;
+
+                let rowsHtml = "";
+                results.forEach((item, index) => {
+                    const isWinner = index === 0;
+                    const badge = isWinner
+                        ? `<span class="badge-wasm" style="background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700;">🏆 Fastest</span>`
+                        : `<span style="color: var(--text-muted); font-size: 0.75rem;">+${(item.time - fastestTime).toFixed(2)} ms</span>`;
+
+                    rowsHtml += `
+                        <tr>
+                            <td><strong>${item.name}</strong></td>
+                            <td><span class="insight-complexity">${item.complexity}</span></td>
+                            <td style="color: ${isWinner ? '#34d399' : '#e2e8f0'}; font-weight: 600;">${item.time.toFixed(2)} ms</td>
+                            <td>${item.comparisons.toLocaleString()}</td>
+                            <td>${item.swaps.toLocaleString()}</td>
+                            <td>${badge}</td>
+                        </tr>
+                    `;
+                });
+
+                arenaScoreboardBody.innerHTML = rowsHtml;
+                updateInsightCard(dist, topWinner, topWinner);
+
+            } catch (err) {
+                console.error("Benchmark error:", err);
+                arenaScoreboardBody.innerHTML = `<tr><td colspan="6" style="color: #f43f5e; padding: 16px;">Error running benchmark: ${err.message}</td></tr>`;
+            } finally {
+                arenaRunBenchmarkBtn.disabled = false;
+                arenaRunBenchmarkBtn.textContent = "⚡ Run Benchmark Race";
+            }
+        });
+
+        // Initialize default dataset
+        refreshArenaDataset();
     </script>
 </body>
 
